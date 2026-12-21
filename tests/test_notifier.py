@@ -46,8 +46,10 @@ def test_due_slot_runs_once_and_tolerates_late_timer():
 
 def test_rupees_indian_grouping():
     assert rupees(1234567) == "₹12,34,567"
-    assert rupees(999) == "₹999"
+    assert rupees(999) == "₹999.00"
     assert rupees(125000.4) == "₹1,25,000"
+    assert rupees(127.2078) == "₹127.21"
+    assert rupees(10843.0978) == "₹10,843"
 
 
 def _run(prices, previous, history, people, config, state, now):
@@ -75,7 +77,7 @@ def test_drop_since_last_check_with_cooldown():
 
 
 def test_target_alert_only_once_until_price_recovers():
-    c = cfg(gold={"target_price_per_10g": 120000, "drop_percent_since_last_check": 0,
+    c = cfg(gold={"target_price_per_gram": 12000, "drop_percent_since_last_check": 0,
                   "drop_percent_from_7_day_high": 0},
             silver={"drop_percent_since_last_check": 0, "drop_percent_from_7_day_high": 0})
     people = [Recipient("Dad", "dad@example.com")]
@@ -94,8 +96,8 @@ def test_personal_targets_and_7_day_high():
     c["alerts"]["everyone_gets_general_alerts"] = False
     now = datetime(2026, 12, 21, tzinfo=timezone.utc)
     history = [{"time": now - timedelta(days=2), "gold": 12500, "silver": 150}]
-    people = [Recipient("A", "a@example.com", {"silver": 160000}),  # Rs per kg
-              Recipient("B", "b@example.com", {"silver": 100000})]
+    people = [Recipient("A", "a@example.com", {"silver": 160}),  # Rs per gram
+              Recipient("B", "b@example.com", {"silver": 100})]
     plan, general = _run({"gold": 12000, "silver": 150}, history[-1], history, people, c,
                          {"alerts": {}}, now)
     assert [g.kind for g in general] == ["below_high"]
@@ -109,8 +111,8 @@ def test_personal_targets_and_7_day_high():
 
 def test_parse_sheet_rows():
     rows = [
-        ["Name", "Email", "Gold alert price (per 10g)", "Silver alert price (per kg)"],
-        ["Mum", "mum@example.com", "₹1,20,000", ""],
+        ["Name", "Email", "Gold alert price (per gram)", "Silver alert price (per gram)"],
+        ["Mum", "mum@example.com", "₹12,000", ""],
         ["", "", "", ""],
         ["Bad", "not-an-email", "", ""],
         ["Dup", "MUM@example.com", "", ""],
@@ -118,7 +120,7 @@ def test_parse_sheet_rows():
     ]
     people = parse_rows(rows)
     assert [p.email for p in people] == ["mum@example.com", "dad@example.com"]
-    assert people[0].targets == {"gold": 120000.0, "silver": 0.0}
+    assert people[0].targets == {"gold": 12000.0, "silver": 0.0}
 
 
 def test_history_round_trip(tmp_path):

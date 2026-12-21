@@ -18,12 +18,12 @@ DEFAULTS = {
     },
     "alerts": {
         "gold": {
-            "target_price_per_10g": 0,
+            "target_price_per_gram": 0,
             "drop_percent_since_last_check": 1.0,
             "drop_percent_from_7_day_high": 3.0,
         },
         "silver": {
-            "target_price_per_kg": 0,
+            "target_price_per_gram": 0,
             "drop_percent_since_last_check": 1.5,
             "drop_percent_from_7_day_high": 4.0,
         },

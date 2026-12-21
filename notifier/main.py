@@ -8,7 +8,7 @@ import sys
 from datetime import datetime, timezone
 
 from notifier import storage
-from notifier.alerts import Alert, in_unit, rupees, build_mail_plan
+from notifier.alerts import Alert, rupees, build_mail_plan
 from notifier.config import load_config
 from notifier.emailer import build_message, send_all
 from notifier.prices import fetch_prices
@@ -63,8 +63,8 @@ def main(argv=None) -> int:
 
     report = [
         f"## Price check {when_ist} IST" + (" (DRY RUN, no emails sent)" if dry_run else ""),
-        f"- Gold: {rupees(in_unit('gold', prices['gold']))} per 10 g",
-        f"- Silver: {rupees(in_unit('silver', prices['silver']))} per kg",
+        f"- Gold: {rupees(prices['gold'])} per gram",
+        f"- Silver: {rupees(prices['silver'])} per gram",
         f"- Schedule: {describe(config['schedule'])}",
     ]
 

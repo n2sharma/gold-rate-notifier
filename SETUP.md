@@ -41,10 +41,10 @@ Keep: the Gmail address and the app password.
 
    | A | B | C | D |
    |---|---|---|---|
-   | Name | Email | Gold alert price (per 10g) | Silver alert price (per kg) |
+   | Name | Email | Gold alert price (per gram) | Silver alert price (per gram) |
 
 3. From row 2 down, add one person per row. Only Email is required. The two
-   price columns are optional personal targets (numbers like `120000`, commas are fine).
+   price columns are optional personal targets in rupees per gram (like `10500` for gold or `120` for silver).
 4. Copy the sheet's address from the browser. It looks like
    `https://docs.google.com/spreadsheets/d/1AbC...xyz/edit`. Keep it.
 

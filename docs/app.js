@@ -1,13 +1,15 @@
 // Gold & silver dashboard. Reads data/history.csv (Rs per gram) written by the notifier.
-const UNIT = { gold: 10, silver: 1000 };           // show gold per 10 g, silver per kg
-const UNIT_LABEL = { gold: "10 g", silver: "kg" };
+const UNIT = { gold: 1, silver: 1 };               // everything per 1 gram
+const UNIT_LABEL = { gold: "gram", silver: "gram" };
 const charts = {};
 let rows = [];
 
 const css = (name) => getComputedStyle(document.querySelector(".viz-root")).getPropertyValue(name).trim();
 
 function rupees(n) {
-  return "₹" + Math.round(n).toLocaleString("en-IN");
+  const opts = Math.abs(n) < 1000 ? { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+                                   : { maximumFractionDigits: 0 };
+  return "₹" + n.toLocaleString("en-IN", opts);
 }
 function pct(now, before) {
   return before ? ((now - before) / before) * 100 : null;
@@ -51,14 +53,14 @@ function renderTiles() {
     <div class="tile" style="--swatch: var(${swatch})">
       <div class="label">${name} · per ${UNIT_LABEL[metal]}</div>
       <div class="value">${rupees(last[metal])}</div>
-      <div class="sub">${perUnitLine}<br>
+      <div class="sub">${perUnitLine}
         Since last check: ${changeHtml(pct(last[metal], prev && prev[metal]))}<br>
         Since 24 hours ago: ${changeHtml(pct(last[metal], dayAgo && dayAgo !== last ? dayAgo[metal] : null))}
       </div>
     </div>`;
   document.getElementById("tiles").innerHTML =
-    tile("gold", "Gold", "--gold", `${rupees(last.gold / 10)} per gram`) +
-    tile("silver", "Silver", "--silver", `${rupees(last.silver / 100)} per 10 g`);
+    tile("gold", "Gold", "--gold", "") +
+    tile("silver", "Silver", "--silver", "");
   document.getElementById("updated").textContent =
     `Last checked ${last.ist} IST · ${rows.length} checks recorded`;
 }

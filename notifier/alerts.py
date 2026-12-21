@@ -1,7 +1,6 @@
 """Alert rules and repeat-email protection.
 
-Prices arrive in rupees per gram. People think of gold per 10 g and
-silver per kg, so targets and messages use those units.
+Prices, targets and messages are all in rupees per 1 gram.
 """
 from __future__ import annotations
 
@@ -10,8 +9,8 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
 UNITS = {
-    "gold": {"grams": 10, "label": "10 g", "target_key": "target_price_per_10g"},
-    "silver": {"grams": 1000, "label": "1 kg", "target_key": "target_price_per_kg"},
+    "gold": {"grams": 1, "label": "gram", "target_key": "target_price_per_gram"},
+    "silver": {"grams": 1, "label": "gram", "target_key": "target_price_per_gram"},
 }
 
 
@@ -20,10 +19,11 @@ def in_unit(metal: str, per_gram: float) -> float:
 
 
 def rupees(amount: float) -> str:
-    """Indian digit grouping: ₹1,23,456."""
-    whole = int(round(amount))
-    sign = "-" if whole < 0 else ""
-    s = str(abs(whole))
+    """Indian digit grouping: ₹1,23,456. Small amounts keep paise: ₹127.21."""
+    paise = abs(amount) < 1000
+    whole = int(abs(amount) * 100 + 0.5) // 100 if paise else int(round(abs(amount)))
+    sign = "-" if amount < 0 and (whole or paise) else ""
+    s = str(whole)
     if len(s) > 3:
         head, tail = s[:-3], s[-3:]
         groups = []
@@ -33,6 +33,8 @@ def rupees(amount: float) -> str:
         if head:
             groups.insert(0, head)
         s = ",".join(groups) + "," + tail
+    if paise:
+        s += f".{int(abs(amount) * 100 + 0.5) % 100:02d}"
     return f"{sign}₹{s}"
 
 

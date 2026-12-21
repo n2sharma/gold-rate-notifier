@@ -18,20 +18,20 @@ schedule:
   check_times: []
 
 # ---------- 2. When to send an alert email ----------
-# Gold prices are in rupees per 10 grams.
-# Silver prices are in rupees per kilogram.
+# All prices are in rupees per 1 gram.
 # Set a value to 0 to switch that rule off.
 alerts:
   gold:
-    # Email when gold falls BELOW this price (Rs per 10 g).
-    target_price_per_10g: 0
+    # Email when gold falls BELOW this price (Rs per gram), e.g. 10500
+    target_price_per_gram: 0
     # Email when gold falls by at least this % since the last check.
     drop_percent_since_last_check: 1.0
     # Email when gold is down at least this % from its highest
     # price in the last 7 days.
     drop_percent_from_7_day_high: 3.0
   silver:
-    target_price_per_kg: 0
+    # Email when silver falls BELOW this price (Rs per gram), e.g. 120
+    target_price_per_gram: 0
     drop_percent_since_last_check: 1.5
     drop_percent_from_7_day_high: 4.0
 

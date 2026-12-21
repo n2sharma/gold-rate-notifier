@@ -21,7 +21,7 @@ Everything runs free on GitHub. Nothing needs to run on your own computer.
 - **Dashboard** with the latest prices, charts, highs and lows, and a day-by-day table.
 - **Test mode** to try it out without sending any emails.
 
-Prices are shown as **gold per 10 grams** and **silver per kilogram** (and per gram on the dashboard).
+All prices, targets and emails are **per 1 gram** for both gold and silver.
 
 ## Changing settings
 
@@ -52,7 +52,7 @@ In `config.yaml`, under `alerts:`. Set any rule to `0` to switch it off.
 ```yaml
 alerts:
   gold:
-    target_price_per_10g: 120000          # email when gold < ₹1,20,000 per 10 g
+    target_price_per_gram: 10500          # email when gold < ₹10,500 per gram
     drop_percent_since_last_check: 1.0     # email when gold falls 1% between checks
     drop_percent_from_7_day_high: 3.0      # email when gold is 3% below its 7-day high
 ```
@@ -62,10 +62,10 @@ alerts:
 Edit the Google Sheet. Add a row to add someone, delete the row to remove them.
 Changes are picked up at the next check.
 
-| Name | Email | Gold alert price (per 10g) | Silver alert price (per kg) |
+| Name | Email | Gold alert price (per gram) | Silver alert price (per gram) |
 |---|---|---|---|
-| Mum | mum@example.com | 120000 | |
-| Rahul | rahul@example.com | | 150000 |
+| Mum | mum@example.com | 10500 | |
+| Rahul | rahul@example.com | | 120 |
 
 The two price columns are optional personal targets.
 

@@ -7,13 +7,13 @@ import smtplib
 import ssl
 from email.message import EmailMessage
 
-from notifier.alerts import in_unit, rupees
+from notifier.alerts import rupees
 
 
 def _price_lines(prices: dict) -> list[str]:
     return [
-        f"Gold: {rupees(in_unit('gold', prices['gold']))} per 10 g ({rupees(prices['gold'])} per g)",
-        f"Silver: {rupees(in_unit('silver', prices['silver']))} per kg ({rupees(prices['silver'] * 10)} per 10 g)",
+        f"Gold: {rupees(prices['gold'])} per gram",
+        f"Silver: {rupees(prices['silver'])} per gram",
     ]
 
 

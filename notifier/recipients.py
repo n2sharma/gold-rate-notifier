@@ -2,7 +2,7 @@
 
 Sheet layout (first tab, first row is the header):
 
-    Name | Email | Gold alert price (per 10g) | Silver alert price (per kg)
+    Name | Email | Gold alert price (per gram) | Silver alert price (per gram)
 
 Only Email is required. Header names are matched loosely, so
 "E-mail" or "Gold target" also work. Empty rows are skipped.
