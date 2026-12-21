@@ -1,0 +1,71 @@
+name: Check gold & silver prices
+
+# You do NOT need to edit this file to change the check times.
+# GitHub wakes the script every 30 minutes; the script only does a real
+# check at the times set in config.yaml (schedule section).
+on:
+  schedule:
+    - cron: "7,37 * * * *"   # every 30 minutes (UTC); config.yaml decides when to check
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "What should this manual run do?"
+        type: choice
+        default: "Check now (test, no emails)"
+        options:
+          - "Check now (test, no emails)"
+          - "Check now and send alerts"
+          - "Send a test email to everyone"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: price-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: pip install -r requirements.txt
+
+      - name: Check prices and send alerts
+        env:
+          GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
+          EXTRA_RECIPIENTS: ${{ secrets.EXTRA_RECIPIENTS }}
+          METALS_API_KEY: ${{ secrets.METALS_API_KEY }}
+          FORCE_CHECK: ${{ github.event_name == 'workflow_dispatch' }}
+          DRY_RUN: ${{ inputs.mode == 'Check now (test, no emails)' }}
+          TEST_EMAIL: ${{ inputs.mode == 'Send a test email to everyone' }}
+        run: python -m notifier
+
+      - name: Save price history
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/history.csv data/state.json 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "Nothing new to save."
+            exit 0
+          fi
+          git commit -m "Price check $(TZ=Asia/Kolkata date '+%Y-%m-%d %H:%M') IST"
+          for i in 1 2 3; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push && exit 0
+            sleep 5
+          done
+          exit 1
+

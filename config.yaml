@@ -1,0 +1,72 @@
+# ============================================================
+#  Gold & Silver Price Notifier - settings
+#  This is the ONLY file you need to edit to change how it works.
+#  Lines starting with # are notes and are ignored.
+# ============================================================
+
+# ---------- 1. When to check prices (India time, IST) ----------
+schedule:
+  # How many times a day to check. 4 = four checks spread evenly
+  # between first_check and last_check below. Allowed: 1 to 24.
+  checks_per_day: 4
+  first_check: "09:00"   # 24-hour clock, IST
+  last_check: "21:00"    # 24-hour clock, IST
+
+  # Optional: list exact times instead. If you fill this in,
+  # checks_per_day / first_check / last_check are ignored.
+  # Example:  check_times: ["08:30", "12:00", "16:00", "20:30"]
+  check_times: []
+
+# ---------- 2. When to send an alert email ----------
+# Gold prices are in rupees per 10 grams.
+# Silver prices are in rupees per kilogram.
+# Set a value to 0 to switch that rule off.
+alerts:
+  gold:
+    # Email when gold falls BELOW this price (Rs per 10 g).
+    target_price_per_10g: 0
+    # Email when gold falls by at least this % since the last check.
+    drop_percent_since_last_check: 1.0
+    # Email when gold is down at least this % from its highest
+    # price in the last 7 days.
+    drop_percent_from_7_day_high: 3.0
+  silver:
+    target_price_per_kg: 0
+    drop_percent_since_last_check: 1.5
+    drop_percent_from_7_day_high: 4.0
+
+  # After an alert of one kind is sent, wait this many hours before
+  # sending the same kind of alert again (stops repeat emails).
+  # "Below target" alerts are only sent once each time the price
+  # crosses below the target; it re-arms when the price goes back up.
+  cooldown_hours: 12
+
+  # true  = everyone in the Google Sheet gets the alerts above,
+  #         plus their own personal targets from the sheet.
+  # false = people only get alerts for their own sheet targets.
+  everyone_gets_general_alerts: true
+
+# ---------- 3. Where prices come from ----------
+prices:
+  # "gold-api"  : free, no sign-up or key needed (recommended).
+  # "metals-dev": metals.dev, needs METALS_API_KEY secret. Free plan is
+  #               only 100 calls a month, so use 3 checks a day or fewer.
+  provider: gold-api
+
+  # The free sources give the INTERNATIONAL spot price converted to
+  # rupees. Indian market rates are higher because of import duty and
+  # GST. Put a % here to add on top, e.g. 9 to roughly match Indian
+  # jewellers' 24-carat rates. 0 = show the plain international price.
+  india_premium_percent: 0
+
+# ---------- 4. Email ----------
+email:
+  subject_prefix: "Gold/Silver alert"
+  # Link to your dashboard, added at the bottom of every email.
+  # Fill in after you turn on GitHub Pages (see SETUP.md, step 6).
+  dashboard_url: ""
+
+# ---------- 5. Test mode ----------
+# true = do everything except actually sending emails (they are
+# printed in the GitHub Actions log instead). Good for trying it out.
+dry_run: false
